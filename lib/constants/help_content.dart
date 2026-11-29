@@ -8,6 +8,7 @@ class HelpContent {
     "Viene presentato l'elenco completo delle gare; l'utente puo' dare la propria disponibilità premendo sull'apposito pulsante, visibile solo con stato DA GESTIRE o IN PROGRESS. Per le gare in più giornate è possibile scegliere una singola giornata oppure tutto il pacchetto di gare.",
     'Se sei stato assegnato ad una gara (tramite la pressione del pulsante o dalla Segreteria), visualizzerai il pulsante "Rimuovimi dalla gara" che ti permette di ritirare la tua disponibilità PRIMA che lo status della gara sia COPERTA.',
     'Per le gare da oggi ai prossimi 7 giorni, quando la località è disponibile, viene mostrata una previsione meteo sintetica.',
+    'Apri la legenda nel calendario per conoscere il significato degli stati delle gare.',
     'Toccare una gara per vedere i dettagli.',
   ];
 

@@ -100,11 +100,15 @@ abstract final class NotionRaceProperties {
 
 /// Status values shared by filters, reports, archive, and Notion updates.
 abstract final class RaceStatuses {
+  static const toManage = 'DA GESTIRE';
+  static const inProgress = 'IN PROGRESS';
   static const designationSent = 'DESIGNAZIONE INVIATA';
+  static const coveredLabel = 'GARA COPERTA';
   static const completed = 'GARA COMPLETATA';
   static const sicWinOk = 'SICWIN OK';
   static const reportReceived = 'RAPPORTINO RICEVUTO';
   static const reportSentLabel = 'RAPPORTINO INVIATO';
+  static const cancelled = 'ANNULLATA';
 
   static const reportCompilationAllowed = {
     designationSent,

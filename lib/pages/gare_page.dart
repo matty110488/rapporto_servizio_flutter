@@ -160,8 +160,8 @@ class _GarePageState extends State<GarePage> {
   }
 
   bool _puoCandidarsi(Gara gara) {
-    final upper = gara.status.toUpperCase();
-    return upper == 'DA GESTIRE' || upper == 'IN PROGRESS';
+    final upper = gara.status.trim().toUpperCase();
+    return upper == RaceStatuses.toManage || upper == RaceStatuses.inProgress;
   }
 
   bool _isDisponibilitaData(Gara gara) {
@@ -770,8 +770,79 @@ class _GarePageState extends State<GarePage> {
               fontWeight: FontWeight.w500,
             ),
           ),
+          const SizedBox(height: AppSpacing.sm),
+          _buildStatusLegend(),
         ],
       ),
+    );
+  }
+
+  Widget _buildStatusLegend() {
+    const entries = [
+      (
+        RaceStatuses.toManage,
+        'Équipe cronometristi ancora da definire. Puoi dare la tua disponibilità.',
+      ),
+      (
+        RaceStatuses.inProgress,
+        'Équipe cronometristi in corso di definizione. Puoi dare la tua disponibilità.',
+      ),
+      (
+        RaceStatuses.coveredLabel,
+        'Équipe cronometristi definita. Non puoi dare la tua disponibilità.',
+      ),
+      (RaceStatuses.completed, 'Gara conclusa.'),
+      (RaceStatuses.cancelled, 'Gara annullata.'),
+    ];
+
+    return AppSurface(
+      key: const ValueKey('race-status-legend'),
+      padding: EdgeInsets.zero,
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: BorderRadius.circular(AppRadii.large),
+        clipBehavior: Clip.antiAlias,
+        child: ExpansionTile(
+          tilePadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          childrenPadding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            0,
+            AppSpacing.md,
+            AppSpacing.md,
+          ),
+          leading: const Icon(Icons.info_outline_rounded),
+          title: const Text(
+            'Legenda stati gara',
+            style: TextStyle(fontWeight: FontWeight.w800),
+          ),
+          children: [
+            for (var index = 0; index < entries.length; index++) ...[
+              if (index > 0) const Divider(height: AppSpacing.md),
+              _statusLegendRow(entries[index].$1, entries[index].$2),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _statusLegendRow(String status, String description) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(width: 132, child: _statusChip(status)),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: Text(
+            description,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 13,
+              height: 1.3,
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -1653,25 +1724,43 @@ class _GarePageState extends State<GarePage> {
 
   _StatusStyle _statusStyle(String status) {
     final upper = status.trim().toUpperCase();
-    if (upper == RaceStatuses.designationSent) {
+    if (upper == RaceStatuses.designationSent ||
+        upper == RaceStatuses.coveredLabel) {
       return const _StatusStyle(
         soft: Color(0xFFE4F0FF),
         strong: Color(0xFF1F5FA8),
         accent: Color(0xFF2D83D6),
       );
     }
-    if (upper == RaceStatuses.completed || upper == RaceStatuses.sicWinOk) {
+    if (upper == RaceStatuses.completed ||
+        upper == RaceStatuses.sicWinOk ||
+        upper == RaceStatuses.reportReceived ||
+        upper == RaceStatuses.reportSentLabel) {
       return const _StatusStyle(
         soft: Color(0xFFE8F7EF),
         strong: Color(0xFF1D7C4B),
         accent: Color(0xFF2EA568),
       );
     }
-    if (upper == 'IN PROGRESS') {
+    if (upper == RaceStatuses.inProgress) {
       return const _StatusStyle(
         soft: Color(0xFFFFF3DE),
         strong: Color(0xFF9D6400),
         accent: Color(0xFFE2A53C),
+      );
+    }
+    if (upper == RaceStatuses.cancelled) {
+      return const _StatusStyle(
+        soft: Color(0xFFFFE9E7),
+        strong: Color(0xFF9E2A22),
+        accent: Color(0xFFD64B42),
+      );
+    }
+    if (upper == RaceStatuses.toManage) {
+      return const _StatusStyle(
+        soft: Color(0xFFEDEBFF),
+        strong: Color(0xFF5146A8),
+        accent: Color(0xFF7568D8),
       );
     }
     return const _StatusStyle(

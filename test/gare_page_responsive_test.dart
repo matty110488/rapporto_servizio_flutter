@@ -99,6 +99,57 @@ void _expectPrimaryAvailabilityButton(
 }
 
 void main() {
+  testWidgets('calendar explains race statuses in an expandable legend',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      _calendarWithGare(
+        gare: [
+          _gara(
+            id: 'covered-race',
+            title: 'Gara coperta',
+            date: '2026-12-10',
+            status: 'DESIGNAZIONE INVIATA',
+          ),
+        ],
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Legenda stati gara'), findsOneWidget);
+    expect(find.text('DESIGNAZIONE INVIATA'), findsNothing);
+    expect(find.text('GARA COPERTA'), findsOneWidget);
+
+    await tester.tap(find.text('Legenda stati gara'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Équipe cronometristi ancora da definire. Puoi dare la tua disponibilità.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'Équipe cronometristi in corso di definizione. Puoi dare la tua disponibilità.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'Équipe cronometristi definita. Non puoi dare la tua disponibilità.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Gara conclusa.'), findsOneWidget);
+    expect(find.text('Gara annullata.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('availability request is primary while removal stays secondary',
       (tester) async {
     tester.view.physicalSize = const Size(390, 800);

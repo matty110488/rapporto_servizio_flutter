@@ -213,9 +213,16 @@ class Gara {
 
   static String statusLabel(String rawStatus) {
     final normalized = rawStatus.trim().toUpperCase();
-    if (normalized == RaceStatuses.reportReceived) {
-      return RaceStatuses.reportSentLabel;
+    if (normalized == RaceStatuses.designationSent ||
+        normalized == RaceStatuses.coveredLabel) {
+      return RaceStatuses.coveredLabel;
     }
-    return rawStatus;
+    if (normalized == RaceStatuses.sicWinOk ||
+        normalized == RaceStatuses.reportReceived ||
+        normalized == RaceStatuses.reportSentLabel ||
+        normalized == RaceStatuses.completed) {
+      return RaceStatuses.completed;
+    }
+    return rawStatus.trim();
   }
 }
