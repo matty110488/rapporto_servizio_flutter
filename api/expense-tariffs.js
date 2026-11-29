@@ -10,7 +10,7 @@ export const DEFAULT_EXPENSE_TARIFFS = Object.freeze({
       // Values copied from the Listino sheet in Note_Spese_FICR.xlsx.
       holidayMultiplier: 1,
       ordinary: { baseHours: 4, baseAmount: 30, additionalHourly: 6 },
-      specialist: { baseHours: 4, baseAmount: 30, additionalHourly: 6 },
+      specialist: { baseHours: 4, baseAmount: 40, additionalHourly: 10 },
       missedMeal: 15,
       dataProcessingDaily: 70,
       equipment: { standardScoreboard: 50, transmission: 5, idCam: 40 },
@@ -27,10 +27,37 @@ export const DEFAULT_EXPENSE_TARIFFS = Object.freeze({
         'corsa in montagna': { dailyOrganization: 50 },
         'hockey ghiaccio': { dailyOrganization: 7 },
         nuoto: { dailyOrganization: 50 },
-        rally: {
+        'regolarita turistica': {
+          dailyOrganization: 60,
           manualReview: true,
           manualReviewMessage:
-            'Le gare Rally richiedono il calcolo manuale per postazioni e passaggi.',
+            'Le postazioni della regolarità turistica richiedono verifica manuale.',
+        },
+        rally: {
+          dailyOrganization: 100,
+          dynamic: {
+            rallySpecialStages: {
+              label: 'Prove speciali (PS)',
+              unit: 'PS',
+              rate: 100,
+            },
+            rallyServiceParks: {
+              label: 'Parchi assistenza',
+              unit: 'parchi assistenza',
+              rate: 40,
+            },
+            rallyRegroups: {
+              label: 'Riordini',
+              unit: 'riordini',
+              rate: 40,
+            },
+            rallyStartFinish: {
+              label: 'Start / arrivo',
+              unit: 'start / arrivo',
+              rate: 40,
+            },
+          },
+          manualReview: false,
         },
         'regolarita auto': {
           dailyOrganization: 35,

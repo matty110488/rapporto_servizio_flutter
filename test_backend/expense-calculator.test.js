@@ -17,7 +17,7 @@ const config = {
       kmRate: 0.40,
       holidayMultiplier: 1,
       ordinary: { baseHours: 4, baseAmount: 30, additionalHourly: 6 },
-      specialist: { baseHours: 4, baseAmount: 30, additionalHourly: 6 },
+      specialist: { baseHours: 4, baseAmount: 40, additionalHourly: 10 },
       missedMeal: 15,
       dataProcessingDaily: 70,
       equipment: { standardScoreboard: 50, transmission: 5, idCam: 40 },
@@ -25,8 +25,14 @@ const config = {
         nuoto: { dailyOrganization: 50 },
         'corsa su strada': { dailyOrganization: 50 },
         rally: {
-          manualReview: true,
-          manualReviewMessage: 'Rally da verificare manualmente.',
+          dailyOrganization: 100,
+          dynamic: {
+            rallySpecialStages: { label: 'Prove speciali (PS)', unit: 'PS', rate: 100 },
+            rallyServiceParks: { label: 'Parchi assistenza', unit: 'parchi assistenza', rate: 40 },
+            rallyRegroups: { label: 'Riordini', unit: 'riordini', rate: 40 },
+            rallyStartFinish: { label: 'Start / arrivo', unit: 'start / arrivo', rate: 40 },
+          },
+          manualReview: false,
         },
       },
     },
@@ -70,9 +76,9 @@ test('calculates personnel, travel, organization and equipment details', () => {
     calculatedAt: new Date('2026-06-03T10:00:00Z'),
   });
 
-  assert.equal(result.total, 266);
+  assert.equal(result.total, 276);
   assert.deepEqual(result.totalsByCategory, {
-    personnel: 66,
+    personnel: 76,
     travel: 40,
     other: 10,
     organization: 50,
@@ -98,10 +104,43 @@ test('recognizes a federal holiday without applying an extra multiplier', () => 
   assert.equal(result.totalsByCategory.personnel, 30);
 });
 
-test('marks Rally as requiring manual review', () => {
-  const result = calculateExpenseReport(report({ sport: 'Rally' }), config);
-  assert.equal(result.requiresManualReview, true);
-  assert.match(result.warnings.join(' '), /Rally/);
+test('applies the specialist forfait and additional hourly rate', () => {
+  const specialistReport = report();
+  specialistReport.cronometristi = [
+    {
+      nome: 'Specialista test',
+      segreteria: 'SI',
+      giorni: [
+        { data: '2026-06-02', ore: '4', km: '', spese: '' },
+        { data: '2026-06-03', ore: '5', km: '', spese: '' },
+      ],
+    },
+  ];
+  specialistReport.pacchetto.giornate = ['2026-06-02', '2026-06-03'];
+  specialistReport.apparecchiature = [];
+
+  const result = calculateExpenseReport(specialistReport, config);
+  const personnel = result.lines.filter((line) => line.category === 'personnel');
+
+  assert.deepEqual(personnel.map((line) => line.amount), [40, 50]);
+});
+
+test('calculates Rally dynamic organization items', () => {
+  const rallyReport = report({ sport: 'Rally' });
+  rallyReport.sportParameters = {
+    rallySpecialStages: 3,
+    rallyServiceParks: 1,
+    rallyRegroups: 2,
+    rallyStartFinish: 1,
+  };
+  rallyReport.apparecchiature = [];
+  const result = calculateExpenseReport(rallyReport, config);
+  const dynamic = result.lines
+    .filter((line) => line.subtype === 'sport-dynamic')
+    .map((line) => line.amount);
+
+  assert.deepEqual(dynamic, [300, 40, 80, 40]);
+  assert.equal(result.requiresManualReview, false);
 });
 
 test('charges scoreboards, transmissions and IDcams for every race day', () => {
@@ -135,7 +174,7 @@ test('summarizes personnel and travel lines for estimates', () => {
   assert.equal(personnel[0].label, 'Indennità ordinaria per 1 crono');
   assert.equal(personnel[0].amount, 36);
   assert.equal(personnel[1].label, 'Indennità specialistica per 1 crono');
-  assert.equal(personnel[1].amount, 30);
+  assert.equal(personnel[1].amount, 40);
   assert.equal(travel.length, 1);
   assert.equal(travel[0].label, 'Rimborso chilometrico per 100 km');
   assert.equal(travel[0].amount, 40);

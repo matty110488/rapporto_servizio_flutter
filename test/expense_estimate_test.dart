@@ -103,4 +103,27 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('shows sport-specific fields when Rally is selected',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ExpenseEstimatePage(
+          loggedUser: _admin(),
+          notionService: _FakeNotionService(),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Corsa').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rally').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dettagli Rally'), findsOneWidget);
+    expect(find.text('Prove speciali (PS)'), findsOneWidget);
+    expect(find.text('Parchi assistenza'), findsOneWidget);
+    expect(find.text('Riordini'), findsOneWidget);
+    expect(find.text('Start / arrivo'), findsOneWidget);
+  });
 }

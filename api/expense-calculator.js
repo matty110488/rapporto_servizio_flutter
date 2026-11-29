@@ -73,6 +73,17 @@ function addLine(lines, line) {
   lines.push({ ...line, amount });
 }
 
+function dynamicSportAmount(report, sportRule, key) {
+  const count = positiveInteger(report?.sportParameters?.[key]);
+  const rule = sportRule?.dynamic?.[key];
+  if (!rule || count <= 0) return { count, rule, amount: 0 };
+  return {
+    count,
+    rule,
+    amount: count * numberValue(rule.rate),
+  };
+}
+
 function activeDates(report) {
   const dates = new Set();
   for (const row of Array.isArray(report?.cronometristi) ? report.cronometristi : []) {
@@ -105,9 +116,7 @@ export function calculateExpenseReport(report, config, { calculatedAt = new Date
   for (const row of timekeepers) {
     const name = String(row?.nome ?? '').trim() || 'Cronometrista';
     const specialist = String(row?.segreteria ?? '').trim().toUpperCase() === 'SI';
-    // The workbook uses the same tariff for every cronometrista. The
-    // specialist flag remains accepted for compatibility with old reports.
-    const hourlyTariff = tariff.ordinary;
+    const hourlyTariff = specialist ? tariff.specialist : tariff.ordinary;
     for (const day of Array.isArray(row?.giorni) ? row.giorni : []) {
       const date = String(day?.data ?? '').trim();
       const hours = numberValue(day?.ore);
@@ -176,6 +185,33 @@ export function calculateExpenseReport(report, config, { calculatedAt = new Date
       unitRate: numberValue(sportRule.dailyOrganization),
       amount: dates.length * numberValue(sportRule.dailyOrganization),
     });
+  }
+
+  if (sportRule?.dynamic) {
+    for (const key of Object.keys(sportRule.dynamic)) {
+      const dynamic = dynamicSportAmount(report, sportRule, key);
+      addLine(lines, {
+        category: 'organization',
+        subtype: 'sport-dynamic',
+        label: `${dynamic.rule.label} · ${sport}`,
+        quantity: dynamic.count,
+        unit: dynamic.rule.unit,
+        unitRate: numberValue(dynamic.rule.rate),
+        amount: dynamic.amount,
+      });
+    }
+  }
+
+  if (sportKey === 'rally' && positiveInteger(report?.sportParameters?.rallySpecialStages) === 0) {
+    warnings.push('Rally: indicare il numero di prove speciali (PS).');
+  }
+  if (
+    ['regolarita auto', 'regolarita turistica', 'regolarita storiche'].includes(sportKey) &&
+    positiveInteger(report?.sportParameters?.regularityStations) > 0
+  ) {
+    warnings.push(
+      'Il numero di postazioni della regolarità è registrato, ma il listino Excel non indica una tariffa per postazione.',
+    );
   }
 
   const requestedProcessingDays = Math.max(

@@ -32,6 +32,7 @@ class _ExpenseEstimatePageState extends State<ExpenseEstimatePage> {
     'Hockey ghiaccio',
     'Nuoto',
     'Rally',
+    'Regolarita turistica',
     'Regolarita auto',
     'Regolarita storiche',
     'Sci Alpinismo',
@@ -59,6 +60,11 @@ class _ExpenseEstimatePageState extends State<ExpenseEstimatePage> {
   final _intermediates = TextEditingController(text: '0');
   final _transmissions = TextEditingController(text: '0');
   final _idCams = TextEditingController(text: '0');
+  final _rallySpecialStages = TextEditingController(text: '0');
+  final _rallyServiceParks = TextEditingController(text: '0');
+  final _rallyRegroups = TextEditingController(text: '0');
+  final _rallyStartFinish = TextEditingController(text: '0');
+  final _regularityStations = TextEditingController(text: '0');
 
   late final NotionService _notion;
   late DateTime _date;
@@ -66,6 +72,13 @@ class _ExpenseEstimatePageState extends State<ExpenseEstimatePage> {
   ExpenseReportSnapshot? _estimate;
   bool _calculating = false;
   String? _error;
+
+  bool get _isRally => _sport == 'Rally';
+
+  bool get _isRegularity =>
+      _sport == 'Regolarita auto' ||
+      _sport == 'Regolarita storiche' ||
+      _sport == 'Regolarita turistica';
 
   final _currency = NumberFormat.currency(
     locale: 'it_IT',
@@ -98,6 +111,11 @@ class _ExpenseEstimatePageState extends State<ExpenseEstimatePage> {
       _intermediates,
       _transmissions,
       _idCams,
+      _rallySpecialStages,
+      _rallyServiceParks,
+      _rallyRegroups,
+      _rallyStartFinish,
+      _regularityStations,
     ]) {
       controller.dispose();
     }
@@ -180,6 +198,11 @@ class _ExpenseEstimatePageState extends State<ExpenseEstimatePage> {
     _intermediates.text = '0';
     _transmissions.text = '0';
     _idCams.text = '0';
+    _rallySpecialStages.text = '0';
+    _rallyServiceParks.text = '0';
+    _rallyRegroups.text = '0';
+    _rallyStartFinish.text = '0';
+    _regularityStations.text = '0';
     setState(() {
       _date = DateTime.now();
       _sport = 'Corsa';
@@ -258,6 +281,13 @@ class _ExpenseEstimatePageState extends State<ExpenseEstimatePage> {
       'cronometristi': people,
       'pacchetto': {'giornate': dates},
       'elaborazioneDatiGiornate': _integer(_processingDays),
+      'sportParameters': {
+        'rallySpecialStages': _integer(_rallySpecialStages),
+        'rallyServiceParks': _integer(_rallyServiceParks),
+        'rallyRegroups': _integer(_rallyRegroups),
+        'rallyStartFinish': _integer(_rallyStartFinish),
+        'regularityStations': _integer(_regularityStations),
+      },
       'apparecchiature': [
         {
           'guidedMode': true,
@@ -408,6 +438,70 @@ class _ExpenseEstimatePageState extends State<ExpenseEstimatePage> {
                 ),
               ],
             ),
+            if (_isRally)
+              _Section(
+                title: 'Dettagli Rally',
+                icon: Icons.route_outlined,
+                children: [
+                  const Text(
+                    'Questi valori rendono il contributo organizzativo dinamico, come nel foglio Excel.',
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _numberField(
+                          'Prove speciali (PS)',
+                          _rallySpecialStages,
+                          validator: _validateCount,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _numberField(
+                          'Parchi assistenza',
+                          _rallyServiceParks,
+                          validator: _validateCount,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _numberField(
+                          'Riordini',
+                          _rallyRegroups,
+                          validator: _validateCount,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _numberField(
+                          'Start / arrivo',
+                          _rallyStartFinish,
+                          validator: _validateCount,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Text('Tariffe Excel: PS 100 €, ogni altra voce 40 €.'),
+                ],
+              ),
+            if (_isRegularity)
+              _Section(
+                title: 'Dettagli Regolarità',
+                icon: Icons.alt_route_outlined,
+                children: [
+                  _numberField(
+                    'Numero postazioni',
+                    _regularityStations,
+                    validator: _validateCount,
+                  ),
+                  const Text(
+                    'Il numero viene riportato nel calcolo. Il Listino Excel non definisce una tariffa automatica per postazione: la voce sarà segnalata per verifica manuale.',
+                  ),
+                ],
+              ),
             _Section(
               title: 'Personale e trasferta',
               icon: Icons.groups_outlined,
