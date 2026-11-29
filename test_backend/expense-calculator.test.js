@@ -14,15 +14,16 @@ const config = {
     {
       id: 'test-2026',
       validFrom: '2026-04-01',
-      kmRate: 0.36,
-      holidayMultiplier: 2,
+      kmRate: 0.40,
+      holidayMultiplier: 1,
       ordinary: { baseHours: 4, baseAmount: 30, additionalHourly: 6 },
-      specialist: { baseHours: 4, baseAmount: 40, additionalHourly: 10 },
+      specialist: { baseHours: 4, baseAmount: 30, additionalHourly: 6 },
+      missedMeal: 15,
       dataProcessingDaily: 70,
-      equipment: { standardScoreboard: 50, transmission: 5, idCam: 15 },
+      equipment: { standardScoreboard: 50, transmission: 5, idCam: 40 },
       sports: {
         nuoto: { dailyOrganization: 50 },
-        corsa: { dailyOrganization: 50, intermediate: 20 },
+        'corsa su strada': { dailyOrganization: 50 },
         rally: {
           manualReview: true,
           manualReviewMessage: 'Rally da verificare manualmente.',
@@ -69,19 +70,19 @@ test('calculates personnel, travel, organization and equipment details', () => {
     calculatedAt: new Date('2026-06-03T10:00:00Z'),
   });
 
-  assert.equal(result.total, 357);
+  assert.equal(result.total, 266);
   assert.deepEqual(result.totalsByCategory, {
-    personnel: 76,
-    travel: 36,
+    personnel: 66,
+    travel: 40,
     other: 10,
     organization: 50,
-    equipment: 185,
+    equipment: 100,
   });
-  assert.equal(result.requiresManualReview, false);
+  assert.equal(result.requiresManualReview, true);
   assert.equal(result.tariffVersion, 'test-2026');
 });
 
-test('applies the federal holiday multiplier', () => {
+test('recognizes a federal holiday without applying an extra multiplier', () => {
   const holidayReport = report({ date: '2026-05-01' });
   holidayReport.cronometristi = [
     {
@@ -94,7 +95,7 @@ test('applies the federal holiday multiplier', () => {
   const result = calculateExpenseReport(holidayReport, config);
 
   assert.equal(isFederalHoliday('2026-05-01'), true);
-  assert.equal(result.totalsByCategory.personnel, 60);
+  assert.equal(result.totalsByCategory.personnel, 30);
 });
 
 test('marks Rally as requiring manual review', () => {
@@ -117,7 +118,7 @@ test('charges scoreboards, transmissions and IDcams for every race day', () => {
 
   assert.equal(equipment['Tabellone standard'].amount, 100);
   assert.equal(equipment['Dispositivi di trasmissione dati'].amount, 20);
-  assert.equal(equipment.IDcam.amount, 30);
+  assert.equal(equipment.IDcam.amount, 80);
   assert.equal(equipment['Tabellone standard'].unit, 'unità × 2 giorni');
   assert.equal(result.totalsByCategory.organization, 100);
 });
@@ -134,10 +135,10 @@ test('summarizes personnel and travel lines for estimates', () => {
   assert.equal(personnel[0].label, 'Indennità ordinaria per 1 crono');
   assert.equal(personnel[0].amount, 36);
   assert.equal(personnel[1].label, 'Indennità specialistica per 1 crono');
-  assert.equal(personnel[1].amount, 40);
+  assert.equal(personnel[1].amount, 30);
   assert.equal(travel.length, 1);
   assert.equal(travel[0].label, 'Rimborso chilometrico per 100 km');
-  assert.equal(travel[0].amount, 36);
+  assert.equal(travel[0].amount, 40);
   assert.equal(summary.total, detailed.total);
 });
 

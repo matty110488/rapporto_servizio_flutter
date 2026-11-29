@@ -53,6 +53,8 @@ class _ExpenseEstimatePageState extends State<ExpenseEstimatePage> {
   final _hours = TextEditingController(text: '4');
   final _km = TextEditingController(text: '0');
   final _otherExpenses = TextEditingController(text: '0');
+  final _missedMeals = TextEditingController(text: '0');
+  final _processingDays = TextEditingController(text: '0');
   final _scoreboards = TextEditingController(text: '0');
   final _intermediates = TextEditingController(text: '0');
   final _transmissions = TextEditingController(text: '0');
@@ -90,6 +92,8 @@ class _ExpenseEstimatePageState extends State<ExpenseEstimatePage> {
       _hours,
       _km,
       _otherExpenses,
+      _missedMeals,
+      _processingDays,
       _scoreboards,
       _intermediates,
       _transmissions,
@@ -170,6 +174,8 @@ class _ExpenseEstimatePageState extends State<ExpenseEstimatePage> {
     _hours.text = '4';
     _km.text = '0';
     _otherExpenses.text = '0';
+    _missedMeals.text = '0';
+    _processingDays.text = '0';
     _scoreboards.text = '0';
     _intermediates.text = '0';
     _transmissions.text = '0';
@@ -209,6 +215,8 @@ class _ExpenseEstimatePageState extends State<ExpenseEstimatePage> {
                     'ore': hours,
                     'km': 0,
                     'spese': 0,
+                    'mancatiPasti': _integer(_missedMeals),
+                    'elaborazioneDati': false,
                   })
               .toList(),
         });
@@ -249,6 +257,7 @@ class _ExpenseEstimatePageState extends State<ExpenseEstimatePage> {
       },
       'cronometristi': people,
       'pacchetto': {'giornate': dates},
+      'elaborazioneDatiGiornate': _integer(_processingDays),
       'apparecchiature': [
         {
           'guidedMode': true,
@@ -437,6 +446,16 @@ class _ExpenseEstimatePageState extends State<ExpenseEstimatePage> {
                   'Altre spese complessive',
                   _otherExpenses,
                   decimal: true,
+                ),
+                _numberField(
+                  'Mancati pasti per persona al giorno',
+                  _missedMeals,
+                  validator: _validateCount,
+                ),
+                _numberField(
+                  'Giornate elaborazione dati',
+                  _processingDays,
+                  validator: _validateCount,
                 ),
               ],
             ),

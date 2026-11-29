@@ -7,16 +7,19 @@ export const DEFAULT_EXPENSE_TARIFFS = Object.freeze({
       id: 'FICr-2026-04-01',
       validFrom: '2026-04-01',
       kmRate: 0.40,
-      holidayMultiplier: 2,
+      // Values copied from the Listino sheet in Note_Spese_FICR.xlsx.
+      holidayMultiplier: 1,
       ordinary: { baseHours: 4, baseAmount: 30, additionalHourly: 6 },
-      specialist: { baseHours: 4, baseAmount: 40, additionalHourly: 10 },
+      specialist: { baseHours: 4, baseAmount: 30, additionalHourly: 6 },
+      missedMeal: 15,
       dataProcessingDaily: 70,
-      equipment: { standardScoreboard: 50, transmission: 5, idCam: 15 },
+      equipment: { standardScoreboard: 50, transmission: 5, idCam: 40 },
       sports: {
         'atletica - strada': { dailyOrganization: 50, intermediate: 20 },
         'atletica - pista': { dailyOrganization: 50 },
         'ciclismo': { dailyOrganization: 50, intermediate: 20 },
-        corsa: { dailyOrganization: 50, intermediate: 20 },
+        corsa: { dailyOrganization: 50 },
+        'corsa su strada': { dailyOrganization: 50 },
         'corsa - fidal': {
           manualReview: true,
           manualReviewMessage: 'Applicare la convenzione FIDAL vigente.',
@@ -30,7 +33,8 @@ export const DEFAULT_EXPENSE_TARIFFS = Object.freeze({
             'Le gare Rally richiedono il calcolo manuale per postazioni e passaggi.',
         },
         'regolarita auto': {
-          manualReview: true,
+          dailyOrganization: 35,
+          manualReview: false,
           manualReviewMessage:
             'Indicare e verificare manualmente il numero di postazioni di regolarità.',
         },
@@ -48,6 +52,8 @@ export const DEFAULT_EXPENSE_TARIFFS = Object.freeze({
         'sci alpino fisi': { dailyOrganization: 50, intermediate: 20 },
         'sci nordico / biathlon fisi': { dailyOrganization: 50 },
         'sci nordico / biathlon fis': { dailyOrganization: 100 },
+        'sci nordico fisi': { dailyOrganization: 50 },
+        'sci nordico fis': { dailyOrganization: 100 },
         'snowboard fisi': { dailyOrganization: 50 },
         'snowboard fis': { dailyOrganization: 100 },
         'altro (specificare)': {

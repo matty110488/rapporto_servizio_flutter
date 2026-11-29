@@ -62,11 +62,8 @@ function timekeeperAmount(hours, tariff) {
   const baseHours = positiveInteger(tariff?.baseHours, 4);
   const baseAmount = numberValue(tariff?.baseAmount);
   const additionalHourly = numberValue(tariff?.additionalHourly);
-  const wholeHours = Math.floor(hours);
-  const fraction = hours - wholeHours;
-  const billableHours = wholeHours + (fraction > 0.5 ? 1 : 0);
   return roundCurrency(
-    baseAmount + Math.max(0, billableHours - baseHours) * additionalHourly,
+    baseAmount + Math.max(0, hours - baseHours) * additionalHourly,
   );
 }
 
@@ -103,18 +100,18 @@ export function calculateExpenseReport(report, config, { calculatedAt = new Date
   const lines = [];
   const warnings = [];
   const timekeepers = Array.isArray(report?.cronometristi) ? report.cronometristi : [];
-  const holidayMultiplier = numberValue(tariff.holidayMultiplier) || 2;
   const dataProcessingDates = new Set();
 
   for (const row of timekeepers) {
     const name = String(row?.nome ?? '').trim() || 'Cronometrista';
     const specialist = String(row?.segreteria ?? '').trim().toUpperCase() === 'SI';
-    const hourlyTariff = specialist ? tariff.specialist : tariff.ordinary;
+    // The workbook uses the same tariff for every cronometrista. The
+    // specialist flag remains accepted for compatibility with old reports.
+    const hourlyTariff = tariff.ordinary;
     for (const day of Array.isArray(row?.giorni) ? row.giorni : []) {
       const date = String(day?.data ?? '').trim();
       const hours = numberValue(day?.ore);
-      const multiplier = isFederalHoliday(date) ? holidayMultiplier : 1;
-      const hourlyAmount = timekeeperAmount(hours, hourlyTariff) * multiplier;
+      const hourlyAmount = timekeeperAmount(hours, hourlyTariff);
       addLine(lines, {
         category: 'personnel',
         subtype: specialist ? 'specialist' : 'ordinary',
@@ -124,7 +121,7 @@ export function calculateExpenseReport(report, config, { calculatedAt = new Date
         unit: 'ore',
         amount: hourlyAmount,
       });
-      if (specialist && hours > 0 && date) dataProcessingDates.add(date);
+      if (day?.elaborazioneDati === true && date) dataProcessingDates.add(date);
 
       const km = numberValue(day?.km);
       addLine(lines, {
@@ -146,11 +143,26 @@ export function calculateExpenseReport(report, config, { calculatedAt = new Date
         unit: 'voce',
         amount: otherExpenses,
       });
+      const missedMeal = day?.mancatoPasto === true
+        ? 1
+        : numberValue(day?.mancatiPasti);
+      addLine(lines, {
+        category: 'other',
+        label: `Mancato pasto · ${name}`,
+        date,
+        quantity: missedMeal,
+        unit: 'pasto',
+        unitRate: numberValue(tariff.missedMeal),
+        amount: missedMeal * numberValue(tariff.missedMeal),
+      });
     }
   }
 
   const sport = String(report?.gara?.sport ?? report?.garaOrigine?.sport ?? '').trim();
-  const sportRule = tariff.sports?.[normalizedKey(sport)] ?? null;
+  const sportKey = normalizedKey(sport) === 'corsa'
+    ? 'corsa su strada'
+    : normalizedKey(sport);
+  const sportRule = tariff.sports?.[sportKey] ?? null;
   if (!sportRule) {
     warnings.push(`Sport “${sport || 'non indicato'}” non presente nel tariffario automatico.`);
   } else if (sportRule.manualReview === true) {
@@ -166,7 +178,14 @@ export function calculateExpenseReport(report, config, { calculatedAt = new Date
     });
   }
 
-  if (dataProcessingDates.size > 0 && sportRule?.dataProcessingIncluded !== true) {
+  const requestedProcessingDays = Math.max(
+    0,
+    Math.floor(numberValue(report?.elaborazioneDatiGiornate)),
+  );
+  for (const date of dates.slice(0, requestedProcessingDays)) {
+    dataProcessingDates.add(date);
+  }
+  if (dataProcessingDates.size > 0) {
     addLine(lines, {
       category: 'equipment',
       label: 'Elaborazione dati',
@@ -191,6 +210,14 @@ export function calculateExpenseReport(report, config, { calculatedAt = new Date
       : 0;
 
   const scoreboards = countIfYes('tabellone', 'tabelloneNumero');
+  const skiBoardRate = [
+    'sci alpino fisi',
+    'sci alpino fis',
+    'sci nordico / biathlon fisi',
+    'sci nordico / biathlon fis',
+    'sci nordico fisi',
+    'sci nordico fis',
+  ].includes(normalizedKey(sport));
   addLine(lines, {
     category: 'equipment',
     label: 'Tabellone standard',
@@ -198,7 +225,8 @@ export function calculateExpenseReport(report, config, { calculatedAt = new Date
     unit: equipmentUnit,
     unitRate: numberValue(equipmentRates.standardScoreboard),
     amount:
-      scoreboards * numberValue(equipmentRates.standardScoreboard) * equipmentDays,
+      (skiBoardRate ? Math.ceil(scoreboards / 2) : scoreboards) *
+        numberValue(equipmentRates.standardScoreboard) * equipmentDays,
   });
 
   const intermediates = countIfYes('intermedi', 'intermediNumero');
