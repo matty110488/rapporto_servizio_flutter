@@ -25,11 +25,15 @@ export const DEFAULT_EXPENSE_TARIFFS = Object.freeze({
           manualReviewMessage: 'Applicare la convenzione FIDAL vigente.',
         },
         'corsa in montagna': { dailyOrganization: 50 },
+        hockey: { dailyOrganization: 7 },
         'hockey ghiaccio': { dailyOrganization: 7 },
         nuoto: { dailyOrganization: 50 },
+        triathlon: { dailyOrganization: 50 },
+        mtb: { dailyOrganization: 50 },
+        'canoa fluviale': { dailyOrganization: 50 },
         'regolarita turistica': {
           dailyOrganization: 60,
-          manualReview: true,
+          manualReview: false,
           manualReviewMessage:
             'Le postazioni della regolarità turistica richiedono verifica manuale.',
         },

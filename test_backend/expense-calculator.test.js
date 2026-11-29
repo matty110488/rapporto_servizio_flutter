@@ -143,6 +143,42 @@ test('calculates Rally dynamic organization items', () => {
   assert.equal(result.requiresManualReview, false);
 });
 
+test('calculates every sport present in the Excel listino', () => {
+  const sports = [
+    ['Corsa in montagna', 50],
+    ['Corsa su strada', 50],
+    ['Sci Alpino FISI', 50],
+    ['Sci Alpino FIS', 100],
+    ['Triathlon', 50],
+    ['Nuoto', 50],
+    ['Hockey ghiaccio', 7],
+    ['Ciclismo', 50],
+    ['MTB', 50],
+    ['Regolarita turistica', 60],
+    ['Regolarita auto', 35],
+    ['Sci Nordico / Biathlon FISI', 50],
+    ['Sci Nordico / Biathlon FIS', 100],
+    ['Canoa fluviale', 50],
+  ];
+
+  for (const [sport, dailyRate] of sports) {
+    const sportReport = report({ sport });
+    sportReport.cronometristi = [];
+    sportReport.apparecchiature = [];
+    const result = calculateExpenseReport(sportReport, DEFAULT_EXPENSE_TARIFFS);
+    const organization = result.lines.find(
+      (line) => line.category === 'organization' && line.subtype !== 'sport-dynamic',
+    );
+
+    assert.equal(organization?.amount, dailyRate, sport);
+    assert.equal(
+      result.warnings.some((warning) => warning.includes('non presente')),
+      false,
+      sport,
+    );
+  }
+});
+
 test('charges scoreboards, transmissions and IDcams for every race day', () => {
   const multiDayReport = report();
   multiDayReport.cronometristi = [];

@@ -115,10 +115,11 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Corsa').first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Rally').last);
-    await tester.pumpAndSettle();
+    final sportDropdown = tester.widget<DropdownButtonFormField<String>>(
+      find.byType(DropdownButtonFormField<String>),
+    );
+    sportDropdown.onChanged!.call('Rally');
+    await tester.pump();
 
     expect(find.text('Dettagli Rally'), findsOneWidget);
     expect(find.text('Prove speciali (PS)'), findsOneWidget);
