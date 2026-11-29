@@ -160,7 +160,7 @@ void main() {
     );
 
     await tester.pumpWidget(_testApp());
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(
       find.byKey(const ValueKey('admin-dashboard-shortcut')),
       findsNothing,
