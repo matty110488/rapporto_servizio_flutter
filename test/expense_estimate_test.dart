@@ -127,4 +127,24 @@ void main() {
     expect(find.text('Riordini'), findsOneWidget);
     expect(find.text('Start / arrivo'), findsOneWidget);
   });
+
+  testWidgets('shows manual amount for manual sports', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ExpenseEstimatePage(
+          loggedUser: _admin(),
+          notionService: _FakeNotionService(),
+        ),
+      ),
+    );
+
+    final sportDropdown = tester.widget<DropdownButtonFormField<String>>(
+      find.byType(DropdownButtonFormField<String>),
+    );
+    sportDropdown.onChanged!.call('Corsa - FIDAL');
+    await tester.pump();
+
+    expect(find.text('Valorizzazione manuale'), findsOneWidget);
+    expect(find.text('Importo manuale (€)'), findsOneWidget);
+  });
 }

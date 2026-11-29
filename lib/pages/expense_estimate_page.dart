@@ -68,6 +68,7 @@ class _ExpenseEstimatePageState extends State<ExpenseEstimatePage> {
   final _rallyRegroups = TextEditingController(text: '0');
   final _rallyStartFinish = TextEditingController(text: '0');
   final _regularityStations = TextEditingController(text: '0');
+  final _manualOrganizationAmount = TextEditingController(text: '0');
 
   late final NotionService _notion;
   late DateTime _date;
@@ -82,6 +83,12 @@ class _ExpenseEstimatePageState extends State<ExpenseEstimatePage> {
       _sport == 'Regolarita auto' ||
       _sport == 'Regolarita storiche' ||
       _sport == 'Regolarita turistica';
+
+  bool get _supportsManualAmount =>
+      _sport == 'Corsa - FIDAL' ||
+      _sport == 'Sci Alpinismo' ||
+      _sport == 'Altro (specificare)' ||
+      _isRegularity;
 
   final _currency = NumberFormat.currency(
     locale: 'it_IT',
@@ -119,6 +126,7 @@ class _ExpenseEstimatePageState extends State<ExpenseEstimatePage> {
       _rallyRegroups,
       _rallyStartFinish,
       _regularityStations,
+      _manualOrganizationAmount,
     ]) {
       controller.dispose();
     }
@@ -206,6 +214,7 @@ class _ExpenseEstimatePageState extends State<ExpenseEstimatePage> {
     _rallyRegroups.text = '0';
     _rallyStartFinish.text = '0';
     _regularityStations.text = '0';
+    _manualOrganizationAmount.text = '0';
     setState(() {
       _date = DateTime.now();
       _sport = 'Corsa';
@@ -290,6 +299,7 @@ class _ExpenseEstimatePageState extends State<ExpenseEstimatePage> {
         'rallyRegroups': _integer(_rallyRegroups),
         'rallyStartFinish': _integer(_rallyStartFinish),
         'regularityStations': _integer(_regularityStations),
+        'manualOrganizationAmount': _number(_manualOrganizationAmount),
       },
       'apparecchiature': [
         {
@@ -502,6 +512,21 @@ class _ExpenseEstimatePageState extends State<ExpenseEstimatePage> {
                   ),
                   const Text(
                     'Il numero viene riportato nel calcolo. Il Listino Excel non definisce una tariffa automatica per postazione: la voce sarà segnalata per verifica manuale.',
+                  ),
+                ],
+              ),
+            if (_supportsManualAmount)
+              _Section(
+                title: 'Valorizzazione manuale',
+                icon: Icons.edit_note_outlined,
+                children: [
+                  _numberField(
+                    'Importo manuale (€)',
+                    _manualOrganizationAmount,
+                    decimal: true,
+                  ),
+                  const Text(
+                    'Per gli sport senza tariffa base è il totale manuale; per la regolarità è la quota aggiuntiva. La voce resta contrassegnata per verifica.',
                   ),
                 ],
               ),

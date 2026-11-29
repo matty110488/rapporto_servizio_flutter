@@ -214,6 +214,18 @@ export function calculateExpenseReport(report, config, { calculatedAt = new Date
     );
   }
 
+  const manualOrganizationAmount = numberValue(
+    report?.sportParameters?.manualOrganizationAmount,
+  );
+  addLine(lines, {
+    category: 'organization',
+    subtype: 'sport-manual',
+    label: `Importo manuale Â· ${sport || 'sport'}`,
+    quantity: 1,
+    unit: 'voce',
+    amount: manualOrganizationAmount,
+  });
+
   const requestedProcessingDays = Math.max(
     0,
     Math.floor(numberValue(report?.elaborazioneDatiGiornate)),

@@ -179,6 +179,20 @@ test('calculates every sport present in the Excel listino', () => {
   }
 });
 
+test('adds a manually entered organization amount for manual sports', () => {
+  const manualReport = report({ sport: 'Corsa - FIDAL' });
+  manualReport.cronometristi = [];
+  manualReport.apparecchiature = [];
+  manualReport.sportParameters = { manualOrganizationAmount: '275,50' };
+
+  const result = calculateExpenseReport(manualReport, DEFAULT_EXPENSE_TARIFFS);
+  const manualLine = result.lines.find((line) => line.subtype === 'sport-manual');
+
+  assert.equal(manualLine?.amount, 275.5);
+  assert.match(manualLine?.label ?? '', /Corsa - FIDAL/);
+  assert.equal(result.requiresManualReview, true);
+});
+
 test('charges scoreboards, transmissions and IDcams for every race day', () => {
   const multiDayReport = report();
   multiDayReport.cronometristi = [];
