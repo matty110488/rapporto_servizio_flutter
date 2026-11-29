@@ -8,7 +8,7 @@ List<Widget> standardAppBarActions(
   BuildContext context, {
   required String helpTitle,
   required List<String> helpContent,
-  required FutureOr<void> Function() onRefresh,
+  FutureOr<void> Function()? onRefresh,
   FutureOr<void> Function()? onHome,
   bool refreshEnabled = true,
 }) {
@@ -22,15 +22,16 @@ List<Widget> standardAppBarActions(
         helpContent,
       ),
     ),
-    IconButton(
-      icon: const Icon(Icons.refresh),
-      tooltip: 'Aggiorna',
-      onPressed: refreshEnabled
-          ? () async {
-              await onRefresh();
-            }
-          : null,
-    ),
+    if (onRefresh != null)
+      IconButton(
+        icon: const Icon(Icons.refresh),
+        tooltip: 'Aggiorna',
+        onPressed: refreshEnabled
+            ? () async {
+                await onRefresh();
+              }
+            : null,
+      ),
     TextButton.icon(
       onPressed: () async {
         if (onHome != null) {
