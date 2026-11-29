@@ -569,7 +569,71 @@ pw.Widget _sezioneGiornate(
 }
 
 pw.Widget _sezioneApparecchiatura(List elenco, pw.Font base, pw.Font bold) {
-  final summary = _parseApparecchiaturaSummary(elenco);
+  final sections = normalizzaApparecchiaturePdf(elenco);
+  final isDaily =
+      sections.length > 1 || _txt(sections.first['date']).trim().isNotEmpty;
+
+  return pw.Column(
+    crossAxisAlignment: pw.CrossAxisAlignment.start,
+    children: [
+      pw.Text(
+        'Apparecchiature impiegate',
+        style: pw.TextStyle(font: bold, fontSize: 13),
+      ),
+      pw.SizedBox(height: 6),
+      if (!isDaily)
+        _equipmentSummaryTable(
+          sections.first,
+          base,
+          bold,
+        )
+      else
+        for (var index = 0; index < sections.length; index++) ...[
+          pw.Text(
+            formatItalianIsoDateOrValue(
+              _txt(sections[index]['date']),
+            ),
+            style: pw.TextStyle(font: bold, fontSize: 11),
+          ),
+          pw.SizedBox(height: 4),
+          _equipmentSummaryTable(
+            sections[index],
+            base,
+            bold,
+          ),
+          if (index < sections.length - 1) pw.SizedBox(height: 10),
+        ],
+    ],
+  );
+}
+
+@visibleForTesting
+List<Map<String, dynamic>> normalizzaApparecchiaturePdf(List elenco) {
+  final dailyRows = elenco.whereType<Map>().where((row) {
+    final date = _txt(row['date'] ?? row['data'] ?? row['giornata']).trim();
+    return row['guidedMode'] == true &&
+        row['sameForAllDays'] == false &&
+        date.isNotEmpty;
+  }).toList();
+
+  if (dailyRows.isEmpty) {
+    return [_parseApparecchiaturaSummary(elenco)];
+  }
+
+  return dailyRows.map((row) {
+    final date = _txt(row['date'] ?? row['data'] ?? row['giornata']).trim();
+    return {
+      ..._parseApparecchiaturaSummary([row]),
+      'date': date,
+    };
+  }).toList();
+}
+
+pw.Widget _equipmentSummaryTable(
+  Map<String, dynamic> summary,
+  pw.Font base,
+  pw.Font bold,
+) {
   final rows = [
     _equipmentRow(
       'Tabellone',
@@ -627,11 +691,6 @@ pw.Widget _sezioneApparecchiatura(List elenco, pw.Font base, pw.Font bold) {
   return pw.Column(
     crossAxisAlignment: pw.CrossAxisAlignment.start,
     children: [
-      pw.Text(
-        'Apparecchiature impiegate',
-        style: pw.TextStyle(font: bold, fontSize: 13),
-      ),
-      pw.SizedBox(height: 6),
       pw.Table(
         border: pw.TableBorder.all(color: _tableBorderColor),
         columnWidths: const {

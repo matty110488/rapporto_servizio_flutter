@@ -38,4 +38,63 @@ void main() {
     expect(decoded!.width, 1280);
     expect(decoded.height, 640);
   });
+
+  test('PDF keeps equipment separated by day', () {
+    final sections = normalizzaApparecchiaturePdf([
+      {
+        'guidedMode': true,
+        'sameForAllDays': false,
+        'date': '2026-07-18',
+        'tabellone': 'SI',
+        'tabelloneNumero': '2',
+      },
+      {
+        'guidedMode': true,
+        'sameForAllDays': false,
+        'date': '2026-07-19',
+        'IDcam': 'SI',
+        'IDcamNumero': '3',
+      },
+    ]);
+
+    expect(sections, hasLength(2));
+    expect(sections[0]['date'], '2026-07-18');
+    expect(sections[0]['tabelloneSi'], isTrue);
+    expect(sections[0]['tabelloneNumero'], '2');
+    expect(sections[1]['date'], '2026-07-19');
+    expect(sections[1]['IDcamSi'], isTrue);
+    expect(sections[1]['IDcamNumero'], '3');
+  });
+
+  test('PDF renders a report with daily equipment sections', () async {
+    final bytes = await generaPdfBytesConDati({
+      'gara': {
+        'nome': 'Gara test',
+        'dataDa': '2026-07-18',
+        'dataA': '2026-07-19',
+      },
+      'cronometristi': <dynamic>[],
+      'apparecchiature': [
+        {
+          'guidedMode': true,
+          'sameForAllDays': false,
+          'date': '2026-07-18',
+          'tabellone': 'SI',
+          'tabelloneNumero': '2',
+        },
+        {
+          'guidedMode': true,
+          'sameForAllDays': false,
+          'date': '2026-07-19',
+          'IDcam': 'SI',
+          'IDcamNumero': '3',
+        },
+      ],
+      'danni': '',
+      'allegati': <dynamic>[],
+    });
+
+    expect(bytes, isNotEmpty);
+    expect(String.fromCharCodes(bytes.take(4)), '%PDF');
+  });
 }

@@ -1274,6 +1274,7 @@ class _RootScreenState extends State<RootScreen> {
           icon: Icons.precision_manufacturing,
           child: ApparecchiaturaForm(
             key: apparecchiaturaKey,
+            dates: _selectedReportPackage?.activeDates ?? const [],
           ),
         ),
         const SizedBox(height: 12),

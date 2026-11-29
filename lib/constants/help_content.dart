@@ -22,6 +22,7 @@ class HelpContent {
     "La Segreteria può compilare rapportini per tutte le gare.",
     "Gli altri utenti possono compilare rapportini solo se sono DSC della gara e lo stato è DESIGNAZIONE INVIATA o GARA COMPLETATA.",
     "Dal menù a tendina, selezionare la gara della quale si intende compilare il rapportino. Le informazioni della gara vengono compilate automaticamente, così come l'elenco dei cronometristi designati. In caso di gare di più giorni, il sistema propone in automatico l'elenco dei cronometristi designati per ogni giornata.",
+    'Per le gare di più giorni indica se le apparecchiature sono rimaste le stesse; in caso contrario, compilale separatamente per ogni giornata.',
     "La compilazione viene salvata automaticamente sul dispositivo. Puoi anche usare il pulsante Salva bozza e riprendere il lavoro dalla sezione Le mie bozze.",
     "Gli allegati non vengono conservati nella bozza e devono essere aggiunti prima dell'invio.",
     "Premendo Salva e invia, il rapportino viene validato, salvato su Notion e contrassegnato come ricevuto.",
