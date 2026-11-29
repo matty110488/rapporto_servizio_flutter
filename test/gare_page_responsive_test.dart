@@ -39,18 +39,18 @@ Widget _calendar({required double textScale}) {
       id: 'long-title',
       title: 'HC Chiavenna contro Plebiscito Padova nella finale nazionale '
           'con un titolo volutamente molto lungo',
-      date: '2026-11-10',
+      date: '2026-12-10',
     ),
     _gara(
       id: 'package-one',
       title: 'Trofeo Valtellina - Sabato',
-      date: '2026-11-14',
+      date: '2026-12-14',
       packageId: 'PK-42',
     ),
     _gara(
       id: 'package-two',
       title: 'Trofeo Valtellina - Domenica',
-      date: '2026-11-15',
+      date: '2026-12-15',
       packageId: 'PK-42',
     ),
   ];
@@ -112,7 +112,7 @@ void main() {
           _gara(
             id: 'available-race',
             title: 'Gara aperta alle disponibilità',
-            date: '2026-11-10',
+            date: '2026-12-10',
             status: 'DA GESTIRE',
           ),
         ],
@@ -132,7 +132,7 @@ void main() {
           _gara(
             id: 'assigned-race',
             title: 'Gara con disponibilità comunicata',
-            date: '2026-11-10',
+            date: '2026-12-10',
             status: 'DA GESTIRE',
             kronosIds: const ['test-user'],
           ),
@@ -161,14 +161,14 @@ void main() {
           _gara(
             id: 'package-day-one',
             title: 'Trofeo Valtellina - Sabato',
-            date: '2026-11-14',
+            date: '2026-12-14',
             packageId: 'PK-CTA',
             status: 'DA GESTIRE',
           ),
           _gara(
             id: 'package-day-two',
             title: 'Trofeo Valtellina - Domenica',
-            date: '2026-11-15',
+            date: '2026-12-15',
             packageId: 'PK-CTA',
             status: 'DA GESTIRE',
           ),
@@ -296,7 +296,7 @@ void main() {
         );
       }
       expect(find.text('3 gare prossime'), findsOneWidget);
-      expect(find.text('NOVEMBRE 2026'), findsOneWidget);
+      expect(find.text('DICEMBRE 2026'), findsOneWidget);
       expect(find.textContaining('HC Chiavenna'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -313,11 +313,11 @@ void main() {
     await tester.pump();
 
     expect(find.text('Trofeo Valtellina'), findsOneWidget);
-    await tester.tap(find.text('NOVEMBRE 2026'));
+    await tester.tap(find.text('DICEMBRE 2026'));
     await tester.pumpAndSettle();
     expect(find.textContaining('HC Chiavenna'), findsNothing);
 
-    await tester.tap(find.text('NOVEMBRE 2026'));
+    await tester.tap(find.text('DICEMBRE 2026'));
     await tester.pumpAndSettle();
     expect(find.textContaining('HC Chiavenna'), findsOneWidget);
     expect(find.text('Trofeo Valtellina'), findsOneWidget);

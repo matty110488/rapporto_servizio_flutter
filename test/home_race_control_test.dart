@@ -253,8 +253,8 @@ void main() {
     await _pumpLoadedHome(
       tester,
       rows: [
-        _racePage(id: 'one', title: 'Prima gara', date: '2026-11-12'),
-        _racePage(id: 'two', title: 'Seconda gara', date: '2026-11-13'),
+        _racePage(id: 'one', title: 'Prima gara', date: '2026-12-12'),
+        _racePage(id: 'two', title: 'Seconda gara', date: '2026-12-13'),
       ],
     );
 
@@ -295,8 +295,8 @@ void main() {
         tester,
         textScale: 1.4,
         rows: [
-          _racePage(id: 'one', title: 'Prima gara', date: '2026-11-12'),
-          _racePage(id: 'two', title: 'Seconda gara', date: '2026-11-13'),
+          _racePage(id: 'one', title: 'Prima gara', date: '2026-12-12'),
+          _racePage(id: 'two', title: 'Seconda gara', date: '2026-12-13'),
         ],
       );
 
