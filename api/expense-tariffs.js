@@ -1,10 +1,11 @@
-// Tariffario applicativo concordato per il primo rilascio delle note spese.
+// Tariffario applicativo usato dai preventivi amministrativi.
 // Quando cambia una tariffa, mantenere le versioni precedenti per applicare
 // sempre i valori validi alla data della gara.
 export const DEFAULT_EXPENSE_TARIFFS = Object.freeze({
   versions: [
     {
-      id: 'FICr-2026-04-01',
+      // Do not reuse this id after changing a rate: tariff versions are immutable.
+      id: 'FICr-2026-04-01-r2',
       validFrom: '2026-04-01',
       kmRate: 0.40,
       // Values copied from the Listino sheet in Note_Spese_FICR.xlsx.

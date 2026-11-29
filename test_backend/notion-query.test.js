@@ -81,7 +81,6 @@ test('inventory endpoints are restricted to administrators', async () => {
   assert.equal(res.statusCode, 403);
   assert.equal(res.body.error, 'Administrator access required');
 });
-
 test('inventory deletion archives the matching Notion page', async () => {
   const originalFetch = global.fetch;
   const calls = [];
@@ -553,26 +552,6 @@ test('private expense snapshots are stripped from ordinary race reads', () => {
   assert.equal(Object.hasOwn(sanitized.properties, 'NOTA SPESE APP'), false);
 });
 
-test('expense report summaries are restricted to administrators', async () => {
-  const req = {
-    method: 'POST',
-    headers: {
-      origin: 'https://appkronos-1d181.web.app',
-      authorization: `Bearer ${signedSession({ sub: 'ordinary-user' })}`,
-    },
-    body: {
-      action: 'queryAdminExpenseReports',
-      databaseId: '2b1de089ef9580729622ff9543046cbc',
-    },
-  };
-  const res = responseRecorder();
-
-  await handler(req, res);
-
-  assert.equal(res.statusCode, 403);
-  assert.equal(res.body.error, 'Administrator access required');
-});
-
 test('expense estimates are calculated for administrators without Notion writes', async () => {
   const originalFetch = global.fetch;
   let fetchCalled = false;
@@ -645,87 +624,4 @@ test('expense estimates are restricted to administrators', async () => {
 
   assert.equal(res.statusCode, 403);
   assert.equal(res.body.error, 'Administrator access required');
-});
-
-test('freezes a server-calculated expense snapshot on the primary race', async () => {
-  const originalFetch = global.fetch;
-  const originalTariffs = process.env.EXPENSE_TARIFFS_JSON;
-  const calls = [];
-  process.env.EXPENSE_TARIFFS_JSON = JSON.stringify({
-    versions: [
-      {
-        id: 'test-2026',
-        validFrom: '2026-04-01',
-        kmRate: 0.40,
-        ordinary: { baseHours: 4, baseAmount: 30, additionalHourly: 6 },
-        specialist: { baseHours: 4, baseAmount: 40, additionalHourly: 10 },
-        dataProcessingDaily: 70,
-        equipment: {},
-        sports: { nuoto: { dailyOrganization: 50 } },
-      },
-    ],
-  });
-  global.fetch = async (url, options) => {
-    calls.push({ url: String(url), options });
-    if (String(url).includes('/pages/') && options.method === 'GET') {
-      return {
-        status: 200,
-        async json() {
-          return {
-            parent: { database_id: '2b1de089ef9580729622ff9543046cbc' },
-            properties: { DSC: { relation: [] } },
-          };
-        },
-      };
-    }
-    if (String(url).includes('/databases/') && options.method === 'GET') {
-      return { status: 200, async json() { return { properties: {} }; } };
-    }
-    return { status: 200, async json() { return { ok: true }; } };
-  };
-
-  try {
-    const req = {
-      method: 'POST',
-      headers: {
-        origin: 'https://appkronos-1d181.web.app',
-        authorization: `Bearer ${signedSession({ sub: 'report-author' })}`,
-      },
-      body: {
-        action: 'saveExpenseReport',
-        pageIds: ['race-page'],
-        report: {
-          gara: { nome: 'Nuoto test', sport: 'Nuoto' },
-          cronometristi: [
-            {
-              nome: 'Mario Rossi',
-              segreteria: 'NO',
-              giorni: [
-                { data: '2026-08-01', ore: '4', km: '10', spese: '' },
-              ],
-            },
-          ],
-          apparecchiature: [],
-        },
-      },
-    };
-    const res = responseRecorder();
-    await handler(req, res);
-
-    assert.equal(res.statusCode, 200);
-    assert.equal(res.body.expense.total, 84);
-    const pagePatch = calls.find(
-      (call) => call.url.includes('/pages/') && call.options.method === 'PATCH',
-    );
-    assert.ok(pagePatch);
-    const body = JSON.parse(pagePatch.options.body);
-    assert.ok(body.properties['NOTA SPESE APP'].rich_text.length > 0);
-  } finally {
-    global.fetch = originalFetch;
-    if (originalTariffs == null) {
-      delete process.env.EXPENSE_TARIFFS_JSON;
-    } else {
-      process.env.EXPENSE_TARIFFS_JSON = originalTariffs;
-    }
-  }
 });

@@ -778,7 +778,7 @@ void main() {
           notifications: [
             PushNotice(
               title: 'Nuova designazione disponibile',
-              body: 'Controlla i dettagli della prossima attivitÃ .',
+              body: 'Controlla i dettagli della prossima attività.',
               read: false,
               receivedAt: DateTime(2026, 10, 30),
             ),

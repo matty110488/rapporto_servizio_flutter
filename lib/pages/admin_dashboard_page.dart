@@ -10,7 +10,6 @@ import '../utils/notion_user.dart';
 import '../widgets/standard_app_bar_actions.dart';
 import 'dettaglio_gara.dart';
 import 'expense_estimate_page.dart';
-import 'expense_reports_page.dart';
 import 'gare_page.dart';
 import 'inventory_page.dart';
 import 'statistiche_page.dart';
@@ -789,13 +788,6 @@ class _AdminTools extends StatelessWidget {
         'Simula il costo di una gara',
         const Color(0xFF176B42),
         () => onOpen(ExpenseEstimatePage(loggedUser: loggedUser)),
-      ),
-      (
-        Icons.receipt_long_outlined,
-        'Note spese',
-        'Controlla costi e consuntivi',
-        const Color(0xFFC46B00),
-        () => onOpen(ExpenseReportsPage(loggedUser: loggedUser)),
       ),
       (
         Icons.insights_outlined,

@@ -14,7 +14,7 @@ class _FakeNotionService extends NotionService {
   }) async {
     submittedReport = report;
     return {
-      'tariffVersion': 'FICr-2026-04-01',
+      'tariffVersion': 'FICr-2026-04-01-r2',
       'total': 150.0,
       'requiresManualReview': false,
       'warnings': <String>[],

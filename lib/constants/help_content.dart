@@ -58,7 +58,7 @@ class HelpContent {
 
   static const adminDashboard = [
     'La dashboard è visibile esclusivamente agli amministratori.',
-    'Gli strumenti amministrativi raccolgono inventario, preventivi, note spese e statistiche associative.',
+    'Gli strumenti amministrativi raccolgono inventario, preventivi e statistiche associative.',
     'Riepiloga le gare dei prossimi 30 giorni, le designazioni incomplete, i rapportini arretrati e i dati essenziali mancanti.',
     'Usa i filtri Tutte, Designazioni, Rapportini e Dati per restringere le azioni richieste.',
     'Le etichette di scadenza evidenziano le attività imminenti, in ritardo o senza una data impostata.',

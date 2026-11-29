@@ -72,6 +72,14 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
     });
   }
 
+  void _openAdminDashboard() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => AdminDashboardPage(loggedUser: widget.loggedUser),
+      ),
+    );
+  }
+
   Widget _buildDefaultSection(MainNavigationSection section) {
     switch (section) {
       case MainNavigationSection.home:
@@ -150,6 +158,21 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                     ),
                   )
                 : content,
+            floatingActionButton: isNotionAdmin(widget.loggedUser)
+                ? useSidebar
+                    ? FloatingActionButton.extended(
+                        key: const ValueKey('admin-dashboard-shortcut'),
+                        onPressed: _openAdminDashboard,
+                        icon: const Icon(Icons.admin_panel_settings_rounded),
+                        label: const Text('Centro Admin'),
+                      )
+                    : FloatingActionButton.small(
+                        key: const ValueKey('admin-dashboard-shortcut'),
+                        onPressed: _openAdminDashboard,
+                        tooltip: 'Centro di controllo Admin',
+                        child: const Icon(Icons.admin_panel_settings_rounded),
+                      )
+                : null,
             bottomNavigationBar: useSidebar
                 ? null
                 : _MainBottomNavigation(

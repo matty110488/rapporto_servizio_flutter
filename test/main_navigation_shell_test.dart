@@ -148,6 +148,25 @@ void main() {
     expect(observer.pushes, 0);
   });
 
+  testWidgets('admin shortcut is always reserved to administrators',
+      (tester) async {
+    _setSurface(tester, 393);
+
+    await tester.pumpWidget(_testApp(user: _adminUser));
+    await tester.pump();
+    expect(
+      find.byKey(const ValueKey('admin-dashboard-shortcut')),
+      findsOneWidget,
+    );
+
+    await tester.pumpWidget(_testApp());
+    await tester.pump();
+    expect(
+      find.byKey(const ValueKey('admin-dashboard-shortcut')),
+      findsNothing,
+    );
+  });
+
   testWidgets('primary sections are created lazily and only once',
       (tester) async {
     _setSurface(tester, 393);

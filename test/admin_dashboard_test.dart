@@ -242,7 +242,8 @@ void main() {
 
     expect(find.text('PANORAMICA OPERATIVA'), findsOneWidget);
     expect(find.text('Preventivi'), findsOneWidget);
-    expect(find.text('Controlla costi e consuntivi'), findsOneWidget);
+    expect(find.text('Note spese'), findsNothing);
+    expect(find.text('Controlla costi e consuntivi'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

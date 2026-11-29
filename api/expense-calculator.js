@@ -220,7 +220,7 @@ export function calculateExpenseReport(report, config, { calculatedAt = new Date
   addLine(lines, {
     category: 'organization',
     subtype: 'sport-manual',
-    label: `Importo manuale Â· ${sport || 'sport'}`,
+    label: `Importo manuale · ${sport || 'sport'}`,
     quantity: 1,
     unit: 'voce',
     amount: manualOrganizationAmount,
